@@ -143,7 +143,11 @@ export class Custom extends BaseParser {
           break;
 
         case "action":
-          await StepExecutor.execute(this.tabId, { type: "action", step, context });
+          if (step.params.action === "navigate") {
+            await StepExecutor.navigateTab(this.tabId, step.params.url);
+          } else {
+            await StepExecutor.execute(this.tabId, { type: "action", step, context });
+          }
           if (data.waitAfterClick) await this.sleep(data.waitAfterClick);
           break;
 

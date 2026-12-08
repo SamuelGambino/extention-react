@@ -50,7 +50,14 @@ const browser = {
       addListener: () => undefined,
       removeListener: () => undefined,
     },
-    get: async () => ({ status: "complete" }),
+    get: async () => ({ id: 1, status: "complete", url: globalThis.__customParserCurrentUrl ?? "https://example.test/start" }),
+    update: async (tabId, updateProperties) => {
+      const nextUrl = updateProperties?.url ?? globalThis.__customParserCurrentUrl ?? "https://example.test/start";
+      globalThis.__customParserCurrentUrl = nextUrl;
+      globalThis.__customParserNavigatedUrls ??= [];
+      globalThis.__customParserNavigatedUrls.push(nextUrl);
+      return { id: tabId, status: "complete", url: nextUrl };
+    },
   },
 };
 

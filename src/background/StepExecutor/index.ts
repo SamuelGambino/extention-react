@@ -54,6 +54,90 @@ export class StepExecutor {
     });
   }
 
+  static async navigateTab(tabId: number, rawUrl: string, timeoutMs: number = 10000): Promise<void> {
+    const trimmedUrl = rawUrl?.trim();
+    if (!trimmedUrl) {
+      throw new Error("Не указан URL для перехода.");
+    }
+
+    const currentTab = await browser.tabs.get(tabId);
+    let parsedUrl: URL;
+    try {
+      parsedUrl = currentTab.url ? new URL(trimmedUrl, currentTab.url) : new URL(trimmedUrl);
+    } catch {
+      throw new Error(`Некорректный URL для перехода: ${trimmedUrl}`);
+    }
+
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      throw new Error(`Неподдерживаемый протокол URL для перехода: ${parsedUrl.protocol}`);
+    }
+
+    const targetUrl = parsedUrl.toString();
+
+    if (currentTab.url) {
+      try {
+        const currentParsed = new URL(currentTab.url);
+        const sameDocumentHashOnly =
+          currentParsed.origin === parsedUrl.origin
+          && currentParsed.pathname === parsedUrl.pathname
+          && currentParsed.search === parsedUrl.search
+          && currentParsed.hash !== parsedUrl.hash;
+
+        if (sameDocumentHashOnly) {
+          await browser.tabs.update(tabId, { url: targetUrl });
+          return;
+        }
+      } catch {
+        // Ignore invalid current tab URL.
+      }
+    }
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+
+      const cleanup = () => {
+        clearTimeout(timeoutId);
+        browser.tabs.onUpdated.removeListener(listener);
+      };
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve();
+      };
+
+      const fail = (error: unknown) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(error instanceof Error ? error : new Error(String(error)));
+      };
+
+      const timeoutId = setTimeout(() => {
+        fail(new Error(`[Timeout] Вкладка ${tabId} не загрузилась за ${timeoutMs}мс`));
+      }, timeoutMs);
+
+      const listener = (updatedTabId: number, changeInfo: browser.Tabs.OnUpdatedChangeInfoType) => {
+        if (updatedTabId !== tabId) return;
+        if (changeInfo.status === "complete") {
+          finish();
+        }
+      };
+
+      browser.tabs.onUpdated.addListener(listener);
+
+      browser.tabs.update(tabId, { url: targetUrl })
+        .then((updatedTab) => {
+          const pendingUrl = (updatedTab as { pendingUrl?: string } | undefined)?.pendingUrl;
+          if (updatedTab?.status === "complete" && updatedTab.url === targetUrl && !pendingUrl) {
+            finish();
+          }
+        })
+        .catch(fail);
+    });
+  }
+
   static waitUntilContentReady = async (tabId: number) => {
     const sleep = async (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 

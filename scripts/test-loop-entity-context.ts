@@ -169,4 +169,23 @@ const modifierProgress = modifierProgressHistory.at(-1)?.parser_state.data;
 assert(modifierProgress?.groupsModifiers === 2 && modifierProgress.groupsModifiersTotal === 2, "Прогресс групп модификаторов должен учитывать все контекстные итерации.");
 assert(modifierProgress?.modifiers === 3 && modifierProgress.modifiersTotal === 3, "Прогресс модификаторов должен динамически накапливаться во вложенных циклах.");
 
+const testGlobal = globalThis as CustomParserTestGlobal & {
+  __customParserCurrentUrl?: string;
+  __customParserNavigatedUrls?: string[];
+};
+testGlobal.__customParserCurrentUrl = "https://example.test/start";
+testGlobal.__customParserNavigatedUrls = [];
+
+await parseWithResponses([
+  { type: "action", params: { action: "navigate", url: "https://example.test/catalog" } },
+  { type: "action", params: { action: "navigate", url: "/page-2" } },
+], []);
+
+assert(
+  testGlobal.__customParserNavigatedUrls?.length === 2
+  && testGlobal.__customParserNavigatedUrls[0] === "https://example.test/catalog"
+  && testGlobal.__customParserNavigatedUrls[1] === "https://example.test/page-2",
+  "Действие navigate должно открывать абсолютный и относительный URL в активной вкладке.",
+);
+
 console.log("loop entity context regression checks passed");

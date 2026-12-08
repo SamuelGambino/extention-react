@@ -99,16 +99,24 @@ interface StepLoop extends baseStep {
   children: IStep[];
 }
 
-type Actions = "click" | "hover"
-
-interface StepAction extends baseStep {
-  type: "action",
+interface StepActionElement extends baseStep {
+  type: "action";
   params: {
-    action: Actions,
-    source?: "document" | "element",
+    action: "click" | "hover";
+    source?: "document" | "element";
     selector: string;
-  }
+  };
 }
+
+interface StepActionNavigate extends baseStep {
+  type: "action";
+  params: {
+    action: "navigate";
+    url: string;
+  };
+}
+
+type StepAction = StepActionElement | StepActionNavigate;
 
 type StepWait = StepWaitTimeout | StepWaitElement | StepWaitNavigation;
 

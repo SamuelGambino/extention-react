@@ -18,6 +18,7 @@ const SOURCE_OPTIONS = [
 const ACTION_OPTIONS = [
   { label: t("step.actionOptions.click"), value: "click" },
   { label: t("step.actionOptions.hover"), value: "hover" },
+  { label: t("step.actionOptions.navigate"), value: "navigate" },
 ];
 
 const WAIT_OPTIONS = [
@@ -160,6 +161,8 @@ const StepEditor = ({ type, path, depth = 0 }: StepEditorProps) => {
   }
 
   if (type === "action") {
+    const action = params.action ?? "click";
+
     return (
       <div className="step__field-container">
         <div className="step__field step__field--main">
@@ -171,8 +174,14 @@ const StepEditor = ({ type, path, depth = 0 }: StepEditorProps) => {
             )}
           />
         </div>
-        {renderSourceField()}
-        {params.action && renderTextField(t("step.selector"), "selector")}
+        {action === "navigate" ? (
+          renderTextField(t("step.url"), "url")
+        ) : (
+          <>
+            {renderSourceField()}
+            {renderTextField(t("step.selector"), "selector")}
+          </>
+        )}
       </div>
     );
   }

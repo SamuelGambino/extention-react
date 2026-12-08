@@ -45,6 +45,7 @@ const getActionLabel = (action: string | undefined) => {
   const labels: Record<string, string> = {
     click: t("step.actionOptions.click"),
     hover: t("step.actionOptions.hover"),
+    navigate: t("step.actionOptions.navigate"),
   };
 
   return action ? labels[action] ?? action : "";
@@ -63,7 +64,10 @@ const getWaitLabel = (mode: string) => {
 const StepSummary = ({ step }: { step: IStep }) => {
   if (step.type === "action") {
     const stepAction = step as StepAction;
-    return <span className="step__sel-class">{`${getActionLabel(stepAction.params.action)} ${stepAction.params.selector ?? ""}`}</span>;
+    const target = stepAction.params.action === "navigate"
+      ? (stepAction.params.url ?? "")
+      : (stepAction.params.selector ?? "");
+    return <span className="step__sel-class">{`${getActionLabel(stepAction.params.action)} ${target}`}</span>;
   }
 
   if (step.type === "collect") {

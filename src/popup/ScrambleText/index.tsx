@@ -32,6 +32,8 @@ const ScrambleText: React.FC<IScrambleTextProps> = ({
     if (repeatTimerRef.current) clearTimeout(repeatTimerRef.current);
   }, []);
 
+  const animateRef = useRef<() => void>(() => {});
+
   const animate = useCallback(() => {
     const el = elRef.current;
     if (!el) return;
@@ -73,13 +75,19 @@ const ScrambleText: React.FC<IScrambleTextProps> = ({
         onComplete?.();
 
         if (repeatInterval) {
-          repeatTimerRef.current = setTimeout(animate, repeatInterval);
+          repeatTimerRef.current = setTimeout(() => {
+            animateRef.current();
+          }, repeatInterval);
         }
       }
     }
 
     rafRef.current = requestAnimationFrame(frame);
   }, [text, repeatInterval, onComplete]);
+
+  useEffect(() => {
+    animateRef.current = animate;
+  }, [animate]);
 
   useEffect(() => {
     if (play) {

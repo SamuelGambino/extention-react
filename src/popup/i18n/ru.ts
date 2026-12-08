@@ -120,6 +120,7 @@ const ru = {
   step: {
     source: "Источник",
     selector: "Селектор",
+    url: "URL",
     entityContext: "Контекст сущности",
     contextStrategy: "Стратегия контекста",
     keyType: "Тип ключа",
@@ -139,6 +140,7 @@ const ru = {
     actionOptions: {
       click: "Клик",
       hover: "Наведение",
+      navigate: "Переход",
     },
     waitOptions: {
       timeout: "Тайм-аут",
