@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://github.com/SamuelGambino/extention-react/compare/v2.6.0...v2.7.0) (2026-12-08)
+
+
+### Features
+
+* add navigate action to custom parser ([0411c28](https://github.com/SamuelGambino/extention-react/commit/0411c2868221c5b4eb60098813b359948e666d41))
+
 ## [2.6.0](https://github.com/SamuelGambino/extention-react/compare/v2.5.0...v2.6.0) (2026-11-25)
 
 
